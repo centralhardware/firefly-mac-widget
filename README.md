@@ -13,6 +13,31 @@ brew install --cask firefly-widget
 Open **Firefly Widget** once, enter the server URL and a personal access token, then press **Save & Test**.
 Add the widget from the desktop (right-click → Edit Widgets → Firefly Balances).
 
+### Trust the signature
+
+The app is signed with the self-signed `LocalCodeSign` certificate and isn't notarized, so macOS needs to be
+told to trust it:
+
+1. **Gatekeeper.** The cask clears the quarantine flag itself. If you installed from the dmg by hand, run
+   `xattr -dr com.apple.quarantine /Applications/FireflyWidget.app`, or right-click the app → Open once.
+2. **Code-signing trust.** Pull the certificate out of the app and trust it for code signing. It's the same
+   key as the other Mac tools, so this is a one-time step per Mac:
+
+   ```sh
+   cd /tmp && codesign -d --extract-certificates /Applications/FireflyWidget.app
+   sudo security add-trusted-cert -d -r trustRoot -p codeSign \
+     -k /Library/Keychains/System.keychain codesign0
+   ```
+
+3. **Check that the widget is registered.** Launch the app once, then run:
+
+   ```sh
+   pluginkit -m -v -i me.centralhardware.fireflywidget.balance
+   ```
+
+   A line starting with `+` means it's registered. If nothing is listed, run
+   `pluginkit -a /Applications/FireflyWidget.app/Contents/PlugIns/BalanceWidget.appex`, then log out and back in.
+
 The config lives in `~/.config/firefly-widget/config.json` (mode 600). The widget reads that file through a
 read-only sandbox exception, because the app is self-signed and can't use app groups or a shared keychain.
 Balances in other currencies are converted to the display currency with daily rates from open.er-api.com.
