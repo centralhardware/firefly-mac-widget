@@ -1,0 +1,39 @@
+name: FireflyWidget
+options:
+  bundleIdPrefix: me.centralhardware
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    ARCHS: arm64
+targets:
+  FireflyWidget:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Firefly Widget
+        LSApplicationCategoryType: public.app-category.finance
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.centralhardware.fireflywidget
+    dependencies:
+      - target: BalanceWidget
+  BalanceWidget:
+    type: app-extension
+    platform: macOS
+    sources: [Widget, Shared]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Firefly Balances
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.centralhardware.fireflywidget.balance
