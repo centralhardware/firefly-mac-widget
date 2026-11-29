@@ -7,6 +7,8 @@ A macOS WidgetKit widget with [Firefly III](https://www.firefly-iii.org/) asset 
 
 ```sh
 brew tap centralhardware/firefly-mac-widget https://github.com/centralhardware/firefly-mac-widget
+# The cask is self-signed, not notarized: Homebrew refuses it until the tap is trusted.
+brew trust centralhardware/firefly-mac-widget
 brew install --cask firefly-widget
 ```
 
