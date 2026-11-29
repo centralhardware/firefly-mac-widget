@@ -6,7 +6,7 @@ VERSION=${VERSION:-0.1.0}
 xcodegen generate
 xcodebuild -project FireflyWidget.xcodeproj -scheme FireflyWidget -configuration Release \
   -derivedDataPath build/dd ARCHS=arm64 MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" \
-  CODE_SIGNING_ALLOWED=NO build | xcpretty || exit 1
+  CODE_SIGNING_ALLOWED=NO build
 rm -rf build/FireflyWidget.app
 cp -R build/dd/Build/Products/Release/FireflyWidget.app build/
 APP=build/FireflyWidget.app
