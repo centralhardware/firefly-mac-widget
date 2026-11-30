@@ -10,7 +10,11 @@ struct Account: Identifiable, Hashable, Codable {
 }
 
 struct Snapshot: Codable {
+    /// Accounts shown in the widget (hidden ones filtered out).
     let accounts: [Account]
+    /// Every account, hidden ones included; the settings window lists these as toggles.
+    var allAccounts: [Account] = []
+    /// Net worth over all accounts, hidden ones included.
     let total: Double
     let currency: String
     let date: Date
@@ -83,7 +87,9 @@ enum Firefly {
         }
         accounts.sort { abs($0.converted ?? 0) > abs($1.converted ?? 0) }
         let total = accounts.compactMap(\.converted).reduce(0, +)
-        return Snapshot(accounts: accounts, total: total, currency: cfg.currency, date: Date())
+        let hidden = Set(cfg.hiddenAccounts ?? [])
+        return Snapshot(accounts: accounts.filter { !hidden.contains($0.id) }, allAccounts: accounts,
+                        total: total, currency: cfg.currency, date: Date())
     }
 
     private static func fetchRates(_ base: String) async throws -> [String: Double] {

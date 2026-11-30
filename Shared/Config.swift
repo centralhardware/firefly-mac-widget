@@ -6,6 +6,8 @@ struct Config: Codable, Equatable {
     var baseURL: String
     var token: String
     var currency: String = "EUR"
+    /// Ids of accounts hidden from the widget's list (still counted in net worth). Optional so old configs decode.
+    var hiddenAccounts: [String]? = nil
 
     static var fileURL: URL {
         let home = String(cString: getpwuid(getuid())!.pointee.pw_dir)
