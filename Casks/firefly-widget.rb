@@ -1,6 +1,6 @@
 cask "firefly-widget" do
-  version "0.1.0"
-  sha256 "929b2eccc9b5a73f53c5dcbfe144b88e176fed3e0cf704736afda5f875b6bede"
+  version "0.2.0"
+  sha256 "8a2b7e208f52db3f48032dc3d35506b20cf9f5a338e1292ca1b0fb930629836e"
 
   url "https://github.com/centralhardware/firefly-mac-widget/releases/download/v#{version}/FireflyWidget-#{version}.dmg"
   name "Firefly Widget"
