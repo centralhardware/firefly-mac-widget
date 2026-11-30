@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var baseURL = Config.load()?.baseURL ?? "https://firefly.centralhardware.me"
     @State private var token = Config.load()?.token ?? ""
     @State private var currency = Config.load()?.currency ?? "EUR"
+    @State private var hidden = Set(Config.load()?.hiddenAccounts ?? [])
     @State private var status = ""
     @State private var snapshot: Snapshot?
 
@@ -36,11 +37,18 @@ struct SettingsView: View {
                     .disabled(token.isEmpty || baseURL.isEmpty)
             }
             if let s = snapshot {
-                Section("Preview") {
+                Section {
                     LabeledContent("Net worth", value: Firefly.format(s.total, s.currency))
-                    ForEach(s.accounts) { a in
-                        LabeledContent(a.name, value: Firefly.format(a.balance, a.currency))
+                    ForEach(s.allAccounts) { a in
+                        Toggle(isOn: shown(a.id)) {
+                            LabeledContent(a.name, value: Firefly.format(a.balance, a.currency))
+                        }
                     }
+                } header: {
+                    Text("Accounts")
+                } footer: {
+                    Text("Unchecked accounts are hidden from the widget's list but still count toward net worth.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
@@ -48,8 +56,30 @@ struct SettingsView: View {
         .padding(.bottom, 8)
     }
 
+    private func shown(_ id: String) -> Binding<Bool> {
+        Binding(
+            get: { !hidden.contains(id) },
+            set: { on in
+                if on { hidden.remove(id) } else { hidden.insert(id) }
+                saveHidden()
+            })
+    }
+
+    /// Persist the picker immediately, so toggling doesn't need another Save & Test.
+    private func saveHidden() {
+        guard var cfg = Config.load() else { return }
+        cfg.hiddenAccounts = hidden.sorted()
+        do {
+            try cfg.save()
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            status = error.localizedDescription
+        }
+    }
+
     private func saveAndTest() async {
-        let cfg = Config(baseURL: baseURL, token: token, currency: currency.uppercased())
+        let cfg = Config(baseURL: baseURL, token: token, currency: currency.uppercased(),
+                         hiddenAccounts: hidden.sorted())
         do {
             try cfg.save()
             snapshot = try await Firefly.fetch(cfg)

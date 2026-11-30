@@ -13,6 +13,8 @@ brew install --cask firefly-widget
 ```
 
 Open **Firefly Widget** once, enter the server URL and a personal access token, then press **Save & Test**.
+The accounts then appear as a checklist: uncheck any you don't want listed in the widget (they still count toward
+net worth). Changes save and reload the widget right away.
 Add the widget from the desktop (right-click → Edit Widgets → Firefly Balances).
 
 ### Trust the signature
